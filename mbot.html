@@ -1,0 +1,51 @@
+<h2>Contrôle mBot (Bluetooth)</h2>
+
+<button onclick="connect()">🔌 Connecter mBot</button>
+<br><br>
+
+<button onclick="forward()">⬆ Avancer</button>
+<button onclick="backward()">⬇ Reculer</button>
+<br><br>
+
+<button onclick="left()">⬅ Gauche</button>
+<button onclick="right()">➡ Droite</button>
+<br><br>
+
+<button onclick="stop()">⛔ Stop</button>
+
+<script>
+let characteristic;
+
+async function connect() {
+  const device = await navigator.bluetooth.requestDevice({
+    filters: [{ namePrefix: "mBot" }],
+    optionalServices: [0xffe5]
+  });
+
+  const server = await device.gatt.connect();
+  const service = await server.getPrimaryService(0xffe5);
+  characteristic = await service.getCharacteristic(0xffe9);
+  alert("mBot connecté !");
+}
+
+function send(cmd) {
+  if (characteristic)
+    characteristic.writeValue(new Uint8Array(cmd));
+}
+
+function forward() {
+  send([0xFF,0x55,0x06,0,0x02,0x05,0x00,150]);
+}
+function backward() {
+  send([0xFF,0x55,0x06,0,0x02,0x05,0x00, -150 & 0xFF]);
+}
+function left() {
+  send([0xFF,0x55,0x06,0,0x02,0x05, -150 & 0xFF,150]);
+}
+function right() {
+  send([0xFF,0x55,0x06,0,0x02,0x05,150, -150 & 0xFF]);
+}
+function stop() {
+  send([0xFF,0x55,0x06,0,0x02,0x05,0,0]);
+}
+</script>
